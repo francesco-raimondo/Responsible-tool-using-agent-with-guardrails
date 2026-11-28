@@ -1,0 +1,54 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: fastapi_app
+    working_dir: /code
+    volumes:
+      - ./backend:/code
+      - /code/.venv
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    env_file:
+      - .env
+    environment:
+      - PYTHONDONTWRITEBYTECODE=${PYTHONDONTWRITEBYTECODE:-1}
+      - PYTHONUNBUFFERED=${PYTHONUNBUFFERED:-1}
+      - SANDBOX_DIR=${SANDBOX_DIR:-/code/sandbox}
+      - AUDIT_LOG_PATH=${AUDIT_LOG_PATH:-/code/logs/audit.jsonl}
+      - LLM_BASE_URL=${LLM_BASE_URL:-http://host.docker.internal:1234/v1}
+      - LLM_API_KEY=${LLM_API_KEY:-lm-studio}
+      - LLM_MODEL=${LLM_MODEL:-qwen2.5-7b-instruct}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: [ "CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\" || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: agent_guardrails_ui
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+      - ./logs:/code/logs:ro
+    ports:
+      - "${FRONTEND_PORT:-8501}:8501"
+    env_file:
+      - .env
+    environment:
+      - PYTHONDONTWRITEBYTECODE=${PYTHONDONTWRITEBYTECODE:-1}
+      - PYTHONUNBUFFERED=${PYTHONUNBUFFERED:-1}
+      - BACKEND_URL=${BACKEND_URL:-http://backend:8000}
+      - AUDIT_LOG_PATH=${AUDIT_LOG_PATH:-/code/logs/audit.jsonl}
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
