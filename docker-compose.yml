@@ -17,10 +17,10 @@ services:
       - PYTHONUNBUFFERED=${PYTHONUNBUFFERED:-1}
       - SANDBOX_DIR=${SANDBOX_DIR:-/code/sandbox}
       - AUDIT_LOG_PATH=${AUDIT_LOG_PATH:-/code/logs/audit.jsonl}
+      - LLM_PROVIDER=${LLM_PROVIDER:-lmstudio}
       - LLM_BASE_URL=${LLM_BASE_URL:-http://host.docker.internal:1234/v1}
       - LLM_API_KEY=${LLM_API_KEY:-lm-studio}
       - LLM_MODEL=${LLM_MODEL:-qwen2.5-7b-instruct}
-      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     healthcheck:
