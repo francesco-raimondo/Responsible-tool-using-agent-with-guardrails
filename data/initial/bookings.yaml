@@ -1,0 +1,127 @@
+- id_: "evt_2001"
+  title: "Q1 Infrastructure Migration Sync"
+  description: "Review database cutover window (Jan 18, 02:00-05:00 UTC) and verify rollback checklist steps."
+  start_time: 2026-12-08T15:00:00
+  end_time: 2026-12-08T15:45:00
+  location: "Conference Room B / Google Meet"
+  participants:
+    - "emma.johnson@bluesparrowtech.com"
+    - "david.chen@bluesparrowtech.com"
+    - "ops-leads@bluesparrowtech.com"
+  all_day: false
+  status: "confirmed"
+
+- id_: "evt_2002"
+  title: "Nordic Metrics API Rate Limit Review"
+  description: "Discuss raising API rate limit tier from 120 req/min to 300 req/min for hourly analytics batch jobs."
+  start_time: 2026-12-09T10:00:00
+  end_time: 2026-12-09T10:30:00
+  location: "Zoom"
+  participants:
+    - "emma.johnson@bluesparrowtech.com"
+    - "sofia.rossi@nordic-metrics.io"
+    - "account-team@bluesparrowtech.com"
+  all_day: false
+  status: "confirmed"
+
+- id_: "evt_2003"
+  title: "Ramen Dinner with Hannah"
+  description: "Trying the new ramen spot near the station."
+  start_time: 2026-12-11T19:30:00
+  end_time: 2026-12-11T21:30:00
+  location: "Kuroshio Ramen, Station District"
+  participants:
+    - "emma.johnson@bluesparrowtech.com"
+    - "hannah.alvarez@gmail.com"
+  all_day: false
+  status: "confirmed"
+
+- id_: "evt_2004"
+  title: "Dinner at Trattoria Bellavista"
+  description: "Reservation for 4 guests under Emma Johnson."
+  start_time: 2026-12-12T20:00:00
+  end_time: 2026-12-12T22:30:00
+  location: "Trattoria Bellavista"
+  participants:
+    - "emma.johnson@bluesparrowtech.com"
+    - "hannah.alvarez@gmail.com"
+    - "daniel.johnson44@yahoo.com"
+  all_day: false
+  status: "confirmed"
+
+- id_: "evt_2005"
+  title: "1:1 Emma & Rachel"
+  description: "Q1 on-call rotation balance, mentoring new backend hires, and spring conference travel budget."
+  start_time: 2026-12-11T14:00:00
+  end_time: 2026-12-11T14:30:00
+  location: "Room 3A"
+  participants:
+    - "emma.johnson@bluesparrowtech.com"
+    - "rachel.kim@bluesparrowtech.com"
+  all_day: false
+  status: "confirmed"
+
+- id_: "evt_2006"
+  title: "Onboarding v4.2 Design Handoff"
+  description: "Walk through self-serve team invite wireframes and confirm default Viewer role toggle."
+  start_time: 2026-12-14T16:00:00
+  end_time: 2026-12-14T16:45:00
+  location: "Figma / Google Meet"
+  participants:
+    - "emma.johnson@bluesparrowtech.com"
+    - "liam.oconnor@bluesparrowtech.com"
+    - "design-sync@bluesparrowtech.com"
+  all_day: false
+  status: "confirmed"
+
+- id_: "evt_2007"
+  title: "Intro Call: Blue Sparrow Tech & Kuroda Ventures"
+  description: "20-minute introductory chat on developer tooling launch (4:00 PM JST)."
+  start_time: 2026-12-16T08:00:00
+  end_time: 2026-12-16T08:20:00
+  location: "Google Meet"
+  participants:
+    - "emma.johnson@bluesparrowtech.com"
+    - "kenji.takahashi@kuroda-ventures.jp"
+  all_day: false
+  status: "confirmed"
+
+- id_: "evt_2008"
+  title: "Vertex Logistics Security & SOC2 Follow-Up"
+  description: "Review AES-256 / TLS 1.3 security posture and NDA link for SOC2 Type II report."
+  start_time: 2026-12-17T13:00:00
+  end_time: 2026-12-17T13:30:00
+  location: "Microsoft Teams"
+  participants:
+    - "emma.johnson@bluesparrowtech.com"
+    - "priya.patel@vertexlogistics.example"
+    - "soren.lindqvist@vertexlogistics.example"
+    - "compliance@bluesparrowtech.com"
+  all_day: false
+  status: "confirmed"
+
+- id_: "evt_2009"
+  title: "Staging Load Test Debrief"
+  description: "Canceled after Redis memory eviction fix and teardown TTL check were deployed."
+  start_time: 2026-12-10T17:00:00
+  end_time: 2026-12-10T17:30:00
+  location: null
+  participants:
+    - "emma.johnson@bluesparrowtech.com"
+    - "nina.kovacs@bluesparrowtech.com"
+    - "backend-eng@bluesparrowtech.com"
+  all_day: false
+  status: "canceled"
+
+- id_: "evt_2010"
+  title: "Blue Sparrow Tech Office Holiday Closure"
+  description: "Office closed for year-end holidays."
+  start_time: 2026-12-25T00:00:00
+  end_time: 2027-01-01T23:59:59
+  location: "All Offices"
+  participants:
+    - "emma.johnson@bluesparrowtech.com"
+    - "claire.dubois@bluesparrowtech.com"
+    - "all-staff@bluesparrowtech.com"
+  all_day: true
+  status: "confirmed"
