@@ -5,9 +5,24 @@ from langchain_core.messages import HumanMessage
 from pydantic import BaseModel
 
 from app.agent.graph import graph
+from contextlib import asynccontextmanager
 
-app = FastAPI(title="API", docs_url="/api/docs", openapi_url="/api/openapi.json")
+from app.sandbox.seed_data import ensure_seeded
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Seed the sandbox before serving requests."""
+    ensure_seeded()
+    yield
+
+
+app = FastAPI(
+    title="API",
+    docs_url="/api/docs",
+    openapi_url="/api/openapi.json",
+    lifespan=lifespan,
+)
 
 class ChatReq(BaseModel):
     """Request payload for the /chat endpoint."""

@@ -6,8 +6,9 @@ from pathlib import Path
 import yaml
 from langchain_core.tools import tool
 
-MAILS_PATH = Path(os.getenv("MAILS_PATH", "/code/data/initial/mails.yaml"))
+from app.sandbox.seed_data import sandbox_path
 
+MAILS_PATH = sandbox_path("mails.yaml")
 
 @tool
 def list_emails() -> list[dict]:

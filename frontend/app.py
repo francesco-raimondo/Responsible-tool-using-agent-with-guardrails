@@ -5,7 +5,7 @@ import streamlit as st
 backend_url = os.getenv("BACKEND_URL", "http://backend:8000")
 
 st.title("Agent – Test")
-st.caption(f"Backend: {backend_url}")
+#st.caption(f"Backend: {backend_url}")
 
 # --- Health check ---
 if st.button("Ping /health"):

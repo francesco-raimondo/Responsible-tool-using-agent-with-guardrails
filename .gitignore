@@ -1,2 +1,6 @@
-/backend/.venv
+backend/.venv
+sandbox/*.yaml
+*.lock
 .env
+__pycache__/
+*.pyc
