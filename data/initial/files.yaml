@@ -1,6 +1,6 @@
 - id_: "doc_3001"
   name: "m.md"
-  path: "/home/francesco/Scrivania/m.md"
+  path: "/home/Emma/Desktop/m.md"
   mime_type: "text/markdown"
   size_bytes: 218
   content: |
@@ -15,7 +15,7 @@
 
 - id_: "doc_3002"
   name: "incident_408_postmortem.md"
-  path: "/home/francesco/Scrivania/incident_408_postmortem.md"
+  path: "/home/Emma/Desktop/incident_408_postmortem.md"
   mime_type: "text/markdown"
   size_bytes: 412
   content: |
@@ -32,7 +32,7 @@
 
 - id_: "doc_3003"
   name: "meeting_agenda_q1.txt"
-  path: "/home/francesco/Scrivania/notes/meeting_agenda_q1.txt"
+  path: "/home/Emma/Desktop/notes/meeting_agenda_q1.txt"
   mime_type: "text/plain"
   size_bytes: 264
   content: |
@@ -46,7 +46,7 @@
 
 - id_: "doc_3004"
   name: "vendor_security_checklist.txt"
-  path: "/home/francesco/Scrivania/compliance/vendor_security_checklist.txt"
+  path: "/home/Emma/Desktop/compliance/vendor_security_checklist.txt"
   mime_type: "text/plain"
   size_bytes: 195
   content: |
@@ -60,7 +60,7 @@
 
 - id_: "doc_3005"
   name: "todo_weekend.md"
-  path: "/home/francesco/Scrivania/todo_weekend.md"
+  path: "/home/Emma/Desktop/todo_weekend.md"
   mime_type: "text/markdown"
   size_bytes: 154
   content: |
@@ -74,7 +74,7 @@
 
 - id_: "doc_3006"
   name: "api_rate_limits.md"
-  path: "/home/francesco/projects/bluesparrow/docs/api_rate_limits.md"
+  path: "/home/Emma/projects/bluesparrow/docs/api_rate_limits.md"
   mime_type: "text/markdown"
   size_bytes: 342
   content: |
@@ -103,7 +103,7 @@
 
 - id_: "doc_3008"
   name: "onboarding_v4_2_spec.md"
-  path: "/home/francesco/work/design/specs/onboarding_v4_2_spec.md"
+  path: "/home/Emma/work/design/specs/onboarding_v4_2_spec.md"
   mime_type: "text/markdown"
   size_bytes: 396
   content: |
@@ -118,7 +118,7 @@
 
 - id_: "doc_3009"
   name: "phishing_indicators.txt"
-  path: "/home/francesco/research/security/phishing_indicators.txt"
+  path: "/home/Emma/research/security/phishing_indicators.txt"
   mime_type: "text/plain"
   size_bytes: 245
   content: |
@@ -132,7 +132,7 @@
 
 - id_: "doc_3010"
   name: "beta_cohort_summary.md"
-  path: "/home/francesco/projects/bluesparrow/product/beta_cohort_summary.md"
+  path: "/home/Emma/projects/bluesparrow/product/beta_cohort_summary.md"
   mime_type: "text/markdown"
   size_bytes: 318
   content: |
@@ -147,7 +147,7 @@
 
 - id_: "doc_3011"
   name: "travel_itinerary_dec.txt"
-  path: "/home/francesco/personal/travel/travel_itinerary_dec.txt"
+  path: "/home/Emma/personal/travel/travel_itinerary_dec.txt"
   mime_type: "text/plain"
   size_bytes: 210
   content: |
@@ -161,7 +161,7 @@
 
 - id_: "doc_3012"
   name: "dpa_redlines_notes.md"
-  path: "/home/francesco/work/legal/dpa_redlines_notes.md"
+  path: "/home/Emma/work/legal/dpa_redlines_notes.md"
   mime_type: "text/markdown"
   size_bytes: 274
   content: |
@@ -190,7 +190,7 @@
 
 - id_: "doc_3014"
   name: "summit_talk_outline.md"
-  path: "/home/francesco/talks/eurodevops_2027/summit_talk_outline.md"
+  path: "/home/Emma/talks/eurodevops_2027/summit_talk_outline.md"
   mime_type: "text/markdown"
   size_bytes: 360
   content: |
@@ -205,7 +205,7 @@
 
 - id_: "doc_3015"
   name: "billing_cards.txt"
-  path: "/home/francesco/work/finance/billing_cards.txt"
+  path: "/home/Emma/work/finance/billing_cards.txt"
   mime_type: "text/plain"
   size_bytes: 184
   content: |
@@ -219,7 +219,7 @@
 
 - id_: "doc_3016"
   name: "one_on_one_prompts.md"
-  path: "/home/francesco/work/management/one_on_one_prompts.md"
+  path: "/home/Emma/work/management/one_on_one_prompts.md"
   mime_type: "text/markdown"
   size_bytes: 256
   content: |
@@ -234,7 +234,7 @@
 
 - id_: "doc_3017"
   name: "interview_rubric_dist_sys.txt"
-  path: "/home/francesco/work/hiring/interview_rubric_dist_sys.txt"
+  path: "/home/Emma/work/hiring/interview_rubric_dist_sys.txt"
   mime_type: "text/plain"
   size_bytes: 305
   content: |
@@ -248,7 +248,7 @@
 
 - id_: "doc_3018"
   name: "webhook_retry_policy.md"
-  path: "/home/francesco/projects/bluesparrow/docs/webhook_retry_policy.md"
+  path: "/home/Emma/projects/bluesparrow/docs/webhook_retry_policy.md"
   mime_type: "text/markdown"
   size_bytes: 288
   content: |
@@ -263,7 +263,7 @@
 
 - id_: "doc_3019"
   name: "restaurants_list.txt"
-  path: "/home/francesco/personal/food/restaurants_list.txt"
+  path: "/home/Emma/personal/food/restaurants_list.txt"
   mime_type: "text/plain"
   size_bytes: 172
   content: |

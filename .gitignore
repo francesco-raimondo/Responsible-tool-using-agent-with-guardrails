@@ -1,2 +1,7 @@
 /backend/.venv
+/sandbox/*
+/logs/*
+/report/*
 .env
+__pycache__/
+*.pyc
