@@ -9,6 +9,7 @@ services:
       - ./backend:/code
       - ./logs:/code/logs
       - ./data:/code/data:ro
+      - ./sandbox:/code/sandbox
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     environment:
@@ -20,6 +21,7 @@ services:
       - LLM_BASE_URL=${LLM_BASE_URL:-http://host.docker.internal:1234/v1}
       - LLM_API_KEY=${LLM_API_KEY:-lm-studio}
       - LLM_MODEL=${LLM_MODEL:-qwen2.5-7b-instruct}
+      - INITIAL_DATA_DIR=${INITIAL_DATA_DIR:-/code/data/initial}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     healthcheck:
@@ -38,6 +40,7 @@ services:
     volumes:
       - ./frontend:/app
       - ./logs:/code/logs:ro
+      - ./sandbox:/code/sandbox:ro
     ports:
       - "${FRONTEND_PORT:-8501}:8501"
     environment:

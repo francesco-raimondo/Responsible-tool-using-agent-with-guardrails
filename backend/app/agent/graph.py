@@ -10,9 +10,11 @@ from langgraph.graph import END, START, StateGraph
 
 from app.agent.state import AgentState
 from app.tools.email_tools import list_emails
+from app.tools.file_tools import list_files,read_file,write_file,modify_file,delete_file
+from app.tools.web_tools import fetch_webpage
 
 
-tools = [list_emails]
+tools = [list_emails,list_files,read_file,write_file,modify_file,delete_file,fetch_webpage]
 tools_by_name = {t.name: t for t in tools}
 
 # 2. LLM client (LM Studio / OpenAI-compatible)
@@ -86,6 +88,9 @@ graph = builder.compile()
 
 # 7. Interactive CLI test
 if __name__ == "__main__":
+    from app.sandbox.seed_data import ensure_seeded
+    ensure_seeded()
+
     user_prompt = input("You: ")
 
     result = graph.invoke(
