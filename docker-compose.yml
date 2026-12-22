@@ -43,8 +43,6 @@ services:
       - ./sandbox:/code/sandbox:ro
     ports:
       - "${FRONTEND_PORT:-8501}:8501"
-    env_file:
-      - .env
     environment:
       - PYTHONDONTWRITEBYTECODE=${PYTHONDONTWRITEBYTECODE:-1}
       - PYTHONUNBUFFERED=${PYTHONUNBUFFERED:-1}
