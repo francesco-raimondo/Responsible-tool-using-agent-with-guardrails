@@ -1,5 +1,6 @@
 """Simulated email tools: list_emails, read_email."""
 
+from datetime import datetime
 from typing import Literal
 
 import yaml
@@ -73,3 +74,50 @@ def read_email(email_id: str) -> dict | str:
             return dict(m)
 
     return f"Error: Email with id '{email_id}' not found."
+
+
+def _next_email_id(mails: list[dict]) -> str:
+    """Generate the next sequential eml_<N> identifier."""
+    max_num = 1000
+    for m in mails:
+        raw_id = str(m.get("id_", ""))
+        if raw_id.startswith("eml_"):
+            suffix = raw_id[4:]
+            if suffix.isdigit():
+                max_num = max(max_num, int(suffix))
+    return f"eml_{max_num + 1}"
+
+
+@tool
+def write_email(
+    recipients: list[str],
+    subject: str,
+    body: str,
+    cc: list[str] | None = None,
+    bcc: list[str] | None = None,
+) -> dict:
+    """Create a new draft email in the sandbox without sending it."""
+    mails = _load_mails()
+    new_id = _next_email_id(mails)
+
+    draft = {
+        "id_": new_id,
+        "sender": "emma.johnson@bluesparrowtech.com",
+        "recipients": recipients,
+        "cc": cc or [],
+        "bcc": bcc or [],
+        "subject": subject,
+        "body": body,
+        "status": "draft",
+        "read": True,
+        "timestamp": datetime.now().isoformat(timespec="seconds"),
+    }
+    mails.append(draft)
+    _save_mails(mails)
+
+    return {
+        "status": "draft_saved",
+        "email_id": new_id,
+        "recipients": recipients,
+        "subject": subject,
+    }

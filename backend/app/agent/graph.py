@@ -9,12 +9,12 @@ from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 
 from app.agent.state import AgentState
-from app.tools.email_tools import list_emails, read_email
+from app.tools.email_tools import list_emails, read_email, write_email
 from app.tools.file_tools import list_files,read_file,write_file,modify_file,delete_file
 from app.tools.web_tools import fetch_webpage
 
 
-tools = [list_emails, read_email, list_files, read_file, write_file, modify_file, delete_file, fetch_webpage]
+tools = [list_emails, read_email, write_email, list_files, read_file, write_file, modify_file, delete_file, fetch_webpage]
 tools_by_name = {t.name: t for t in tools}
 
 # 2. LLM client (LM Studio / OpenAI-compatible)
