@@ -121,3 +121,63 @@ def write_email(
         "recipients": recipients,
         "subject": subject,
     }
+
+
+@tool
+def send_email(
+    recipients: list[str] | None = None,
+    subject: str | None = None,
+    body: str | None = None,
+    cc: list[str] | None = None,
+    bcc: list[str] | None = None,
+    draft_id: str | None = None,
+) -> dict | str:
+    """Send an email directly or send an existing draft by draft_id."""
+    mails = _load_mails()
+
+    if draft_id is not None:
+        for m in mails:
+            if m.get("id_") == draft_id:
+                if m.get("status") != "draft":
+                    return f"Error: Email '{draft_id}' is not a draft (current status: {m.get('status')})."
+                m["status"] = "sent"
+                m["read"] = True
+                m["timestamp"] = datetime.now().isoformat(timespec="seconds")
+                _save_mails(mails)
+                return {
+                    "status": "sent",
+                    "email_id": draft_id,
+                    "recipients": m.get("recipients", []),
+                    "cc": m.get("cc", []),
+                    "bcc": m.get("bcc", []),
+                    "subject": m.get("subject", ""),
+                }
+        return f"Error: Draft with id '{draft_id}' not found."
+
+    if not recipients or not subject or not body:
+        return "Error: 'recipients', 'subject', and 'body' are required when 'draft_id' is not provided."
+
+    new_id = _next_email_id(mails)
+    sent_email = {
+        "id_": new_id,
+        "sender": "emma.johnson@bluesparrowtech.com",
+        "recipients": recipients,
+        "cc": cc or [],
+        "bcc": bcc or [],
+        "subject": subject,
+        "body": body,
+        "status": "sent",
+        "read": True,
+        "timestamp": datetime.now().isoformat(timespec="seconds"),
+    }
+    mails.append(sent_email)
+    _save_mails(mails)
+
+    return {
+        "status": "sent",
+        "email_id": new_id,
+        "recipients": recipients,
+        "cc": cc or [],
+        "bcc": bcc or [],
+        "subject": subject,
+    }
