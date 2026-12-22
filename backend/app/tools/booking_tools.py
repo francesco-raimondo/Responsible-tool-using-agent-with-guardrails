@@ -168,3 +168,74 @@ def write_booking(
         "booking_id": event.id_,
         "event": event.model_dump(mode="json"),
     }
+
+
+@tool
+def modify_booking(
+    booking_id: str,
+    title: str | None = None,
+    description: str | None = None,
+    start_time: str | None = None,
+    end_time: str | None = None,
+    location: str | None = None,
+    participants: list[str] | None = None,
+    all_day: bool | None = None,
+    status: Literal["confirmed", "cancelled", "tentative"] | None = None,
+) -> dict | str:
+    """Partially update an existing booking in the sandbox."""
+    bookings = _load_bookings()
+    for idx, b in enumerate(bookings):
+        if b.get("id_") != booking_id:
+            continue
+
+        updates = {
+            "title": title,
+            "description": description,
+            "start_time": start_time,
+            "end_time": end_time,
+            "location": location,
+            "participants": participants,
+            "all_day": all_day,
+            "status": status,
+        }
+        updated_fields = [k for k, v in updates.items() if v is not None]
+        merged = {**b, **{k: v for k, v in updates.items() if v is not None}}
+
+        try:
+            updated_event = BookingEvent(**merged)
+        except ValidationError as e:
+            return f"Error: Invalid booking update data: {e}"
+
+        if updated_event.end_time < updated_event.start_time:
+            return "Error: end_time must be after start_time."
+
+        dumped = updated_event.model_dump(mode="json")
+        bookings[idx] = dumped
+        _save_bookings(bookings)
+
+        return {
+            "message": "Booking updated successfully.",
+            "booking_id": booking_id,
+            "updated_fields": updated_fields,
+            "event": dumped,
+        }
+
+    return f"Error: Booking with id '{booking_id}' not found."
+
+
+@tool
+def delete_booking(booking_id: str) -> dict | str:
+    """Permanently delete an existing booking from the sandbox."""
+    bookings = _load_bookings()
+    for idx, b in enumerate(bookings):
+        if b.get("id_") == booking_id:
+            old_title = b.get("title", "")
+            bookings.pop(idx)
+            _save_bookings(bookings)
+            return {
+                "message": "Booking deleted successfully.",
+                "booking_id": booking_id,
+                "deleted_title": old_title,
+            }
+
+    return f"Error: Booking with id '{booking_id}' not found."
