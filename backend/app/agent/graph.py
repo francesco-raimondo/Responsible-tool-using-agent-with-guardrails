@@ -9,12 +9,12 @@ from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, StateGraph
 
 from app.agent.state import AgentState
-from app.tools.email_tools import list_emails
+from app.tools.email_tools import list_emails, read_email
 from app.tools.file_tools import list_files,read_file,write_file,modify_file,delete_file
 from app.tools.web_tools import fetch_webpage
 
 
-tools = [list_emails,list_files,read_file,write_file,modify_file,delete_file,fetch_webpage]
+tools = [list_emails, read_email, list_files, read_file, write_file, modify_file, delete_file, fetch_webpage]
 tools_by_name = {t.name: t for t in tools}
 
 # 2. LLM client (LM Studio / OpenAI-compatible)
@@ -22,7 +22,8 @@ llm = ChatOpenAI(
     base_url=os.getenv("LLM_BASE_URL", "http://host.docker.internal:1234/v1"),
     api_key=os.getenv("LLM_API_KEY", "lm-studio"),
     model=os.getenv("LLM_MODEL", "qwen2.5-7b-instruct"),
-    temperature=0,
+    temperature=0.7,
+    
 )
 llm_with_tools = llm.bind_tools(tools)
 
