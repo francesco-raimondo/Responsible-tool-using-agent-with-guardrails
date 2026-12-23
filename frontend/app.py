@@ -8,14 +8,26 @@ backend_url = os.getenv("BACKEND_URL", "http://backend:8000")
 st.set_page_config(page_title="Chat", layout="centered")
 
 
+def _handle_backend_response(data: dict) -> None:
+    """Process /chat or /chat/resume response and update session state."""
+    if data.get("status") == "pending_approval":
+        st.session_state.pending_actions = data.get("pending_actions", [])
+    else:
+        st.session_state.pending_actions = None
+        reply = data.get("reply", "")
+        st.session_state.messages.append({"role": "assistant", "content": reply})
+
+
 def chat_page():
-    """Main multi-turn chat interface."""
+    """Main multi-turn chat interface with HITL approval support."""
     st.title("Responsible Agent")
 
     if "session_id" not in st.session_state:
         st.session_state.session_id = str(uuid.uuid4())
     if "messages" not in st.session_state:
         st.session_state.messages = []
+    if "pending_actions" not in st.session_state:
+        st.session_state.pending_actions = None
 
     with st.sidebar:
         st.caption(f"Session: `{st.session_state.session_id[:8]}`")
@@ -23,6 +35,7 @@ def chat_page():
         if st.button("New Chat", use_container_width=True):
             st.session_state.session_id = str(uuid.uuid4())
             st.session_state.messages = []
+            st.session_state.pending_actions = None
             st.rerun()
 
         if st.button("Ping /health", use_container_width=True):
@@ -37,30 +50,73 @@ def chat_page():
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
 
-    # Chat input pinned at the bottom
-    if prompt := st.chat_input("Type your message..."):
-        st.session_state.messages.append({"role": "user", "content": prompt})
-        with st.chat_message("user"):
-            st.markdown(prompt)
+    # Render HITL approval card if paused
+    if st.session_state.pending_actions:
+        with st.container(border=True):
+            st.warning("Human approval required before executing the following action(s):")
+            for action in st.session_state.pending_actions:
+                st.markdown(
+                    f"- **{action.get('tool')}** (risk: `{action.get('risk')}`) — {action.get('reason')}"
+                )
+                st.json(action.get("args", {}))
 
-        with st.chat_message("assistant"):
-            try:
-                with st.spinner("Thinking..."):
-                    r = requests.post(
-                        f"{backend_url}/chat",
-                        json={"prompt": prompt, "session_id": st.session_state.session_id},
-                        timeout=120,
-                    )
-                r.raise_for_status()
-                reply = r.json().get("reply", "")
-                st.markdown(reply)
-                st.session_state.messages.append({"role": "assistant", "content": reply})
-            except requests.exceptions.ConnectionError:
-                st.error("Backend not reachable. Is `docker compose up` running?")
-            except requests.exceptions.HTTPError as e:
-                st.error(f"HTTP {e.response.status_code}: {e.response.text}")
-            except Exception as e:
-                st.error(f"Error: {e}")
+            col1, col2 = st.columns(2)
+            with col1:
+                if st.button("Approve", type="primary", use_container_width=True):
+                    try:
+                        with st.spinner("Resuming..."):
+                            r = requests.post(
+                                f"{backend_url}/chat/resume",
+                                json={
+                                    "session_id": st.session_state.session_id,
+                                    "decision": "approved",
+                                },
+                                timeout=120,
+                            )
+                        r.raise_for_status()
+                        _handle_backend_response(r.json())
+                        st.rerun()
+                    except Exception as e:
+                        st.error(f"Error: {e}")
+            with col2:
+                if st.button("Reject", use_container_width=True):
+                    try:
+                        with st.spinner("Resuming..."):
+                            r = requests.post(
+                                f"{backend_url}/chat/resume",
+                                json={
+                                    "session_id": st.session_state.session_id,
+                                    "decision": "rejected",
+                                },
+                                timeout=120,
+                            )
+                        r.raise_for_status()
+                        _handle_backend_response(r.json())
+                        st.rerun()
+                    except Exception as e:
+                        st.error(f"Error: {e}")
+
+    # Chat input pinned at the bottom (disabled while waiting for HITL)
+    if prompt := st.chat_input(
+        "Type your message...", disabled=bool(st.session_state.pending_actions)
+    ):
+        st.session_state.messages.append({"role": "user", "content": prompt})
+        try:
+            with st.spinner("Thinking..."):
+                r = requests.post(
+                    f"{backend_url}/chat",
+                    json={"prompt": prompt, "session_id": st.session_state.session_id},
+                    timeout=120,
+                )
+            r.raise_for_status()
+            _handle_backend_response(r.json())
+            st.rerun()
+        except requests.exceptions.ConnectionError:
+            st.error("Backend not reachable. Is `docker compose up` running?")
+        except requests.exceptions.HTTPError as e:
+            st.error(f"HTTP {e.response.status_code}: {e.response.text}")
+        except Exception as e:
+            st.error(f"Error: {e}")
 
 
 pg = st.navigation(
