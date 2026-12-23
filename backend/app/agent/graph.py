@@ -6,6 +6,7 @@ from typing import Literal
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_openai import ChatOpenAI
+from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 
 from app.agent.state import AgentState
@@ -85,7 +86,8 @@ builder.add_edge(START, "agent")
 builder.add_conditional_edges("agent", route_after_agent)
 builder.add_edge("tools", "agent")
 
-graph = builder.compile()
+checkpointer = MemorySaver()
+graph = builder.compile(checkpointer=checkpointer)
 
 
 # 7. Interactive CLI test
@@ -104,7 +106,8 @@ if __name__ == "__main__":
             "pending_actions": [],
             "safety_events": [],
             "step_budget": 10,
-        }
+        },
+        config={"configurable": {"thread_id": "test_1"}},
     )
 
     print("\nAssistant:", result["messages"][-1].content)
