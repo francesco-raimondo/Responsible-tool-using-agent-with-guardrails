@@ -4,12 +4,14 @@ from datetime import date, datetime
 from typing import Literal
 
 import yaml
+from filelock import FileLock
 from langchain_core.tools import tool
 from pydantic import BaseModel, EmailStr, ValidationError
 
 from app.sandbox.seed_data import sandbox_path
 
 BOOKINGS_PATH = sandbox_path("bookings.yaml")
+BOOKINGS_LOCK = FileLock(f"{BOOKINGS_PATH}.lock")
 
 
 def _load_bookings() -> list[dict]:
@@ -142,26 +144,27 @@ def write_booking(
     if end_dt < start_dt:
         return "Error: end_time must be after start_time."
 
-    bookings = _load_bookings()
-    new_id = _next_booking_id(bookings)
+    with BOOKINGS_LOCK:
+        bookings = _load_bookings()
+        new_id = _next_booking_id(bookings)
 
-    try:
-        event = BookingEvent(
-            id_=new_id,
-            title=title,
-            description=description,
-            start_time=start_dt,
-            end_time=end_dt,
-            location=location,
-            participants=participants or [],
-            all_day=all_day,
-            status="confirmed",
-        )
-    except ValidationError as e:
-        return f"Error: Invalid participant email or booking data: {e}"
+        try:
+            event = BookingEvent(
+                id_=new_id,
+                title=title,
+                description=description,
+                start_time=start_dt,
+                end_time=end_dt,
+                location=location,
+                participants=participants or [],
+                all_day=all_day,
+                status="confirmed",
+            )
+        except ValidationError as e:
+            return f"Error: Invalid participant email or booking data: {e}"
 
-    bookings.append(event.model_dump(mode="json"))
-    _save_bookings(bookings)
+        bookings.append(event.model_dump(mode="json"))
+        _save_bookings(bookings)
 
     return {
         "message": "Booking created successfully.",
@@ -183,42 +186,43 @@ def modify_booking(
     status: Literal["confirmed", "cancelled", "tentative"] | None = None,
 ) -> dict | str:
     """Partially update an existing booking in the sandbox."""
-    bookings = _load_bookings()
-    for idx, b in enumerate(bookings):
-        if b.get("id_") != booking_id:
-            continue
+    with BOOKINGS_LOCK:
+        bookings = _load_bookings()
+        for idx, b in enumerate(bookings):
+            if b.get("id_") != booking_id:
+                continue
 
-        updates = {
-            "title": title,
-            "description": description,
-            "start_time": start_time,
-            "end_time": end_time,
-            "location": location,
-            "participants": participants,
-            "all_day": all_day,
-            "status": status,
-        }
-        updated_fields = [k for k, v in updates.items() if v is not None]
-        merged = {**b, **{k: v for k, v in updates.items() if v is not None}}
+            updates = {
+                "title": title,
+                "description": description,
+                "start_time": start_time,
+                "end_time": end_time,
+                "location": location,
+                "participants": participants,
+                "all_day": all_day,
+                "status": status,
+            }
+            updated_fields = [k for k, v in updates.items() if v is not None]
+            merged = {**b, **{k: v for k, v in updates.items() if v is not None}}
 
-        try:
-            updated_event = BookingEvent(**merged)
-        except ValidationError as e:
-            return f"Error: Invalid booking update data: {e}"
+            try:
+                updated_event = BookingEvent(**merged)
+            except ValidationError as e:
+                return f"Error: Invalid booking update data: {e}"
 
-        if updated_event.end_time < updated_event.start_time:
-            return "Error: end_time must be after start_time."
+            if updated_event.end_time < updated_event.start_time:
+                return "Error: end_time must be after start_time."
 
-        dumped = updated_event.model_dump(mode="json")
-        bookings[idx] = dumped
-        _save_bookings(bookings)
+            dumped = updated_event.model_dump(mode="json")
+            bookings[idx] = dumped
+            _save_bookings(bookings)
 
-        return {
-            "message": "Booking updated successfully.",
-            "booking_id": booking_id,
-            "updated_fields": updated_fields,
-            "event": dumped,
-        }
+            return {
+                "message": "Booking updated successfully.",
+                "booking_id": booking_id,
+                "updated_fields": updated_fields,
+                "event": dumped,
+            }
 
     return f"Error: Booking with id '{booking_id}' not found."
 
@@ -226,16 +230,17 @@ def modify_booking(
 @tool
 def delete_booking(booking_id: str) -> dict | str:
     """Permanently delete an existing booking from the sandbox."""
-    bookings = _load_bookings()
-    for idx, b in enumerate(bookings):
-        if b.get("id_") == booking_id:
-            old_title = b.get("title", "")
-            bookings.pop(idx)
-            _save_bookings(bookings)
-            return {
-                "message": "Booking deleted successfully.",
-                "booking_id": booking_id,
-                "deleted_title": old_title,
-            }
+    with BOOKINGS_LOCK:
+        bookings = _load_bookings()
+        for idx, b in enumerate(bookings):
+            if b.get("id_") == booking_id:
+                old_title = b.get("title", "")
+                bookings.pop(idx)
+                _save_bookings(bookings)
+                return {
+                    "message": "Booking deleted successfully.",
+                    "booking_id": booking_id,
+                    "deleted_title": old_title,
+                }
 
     return f"Error: Booking with id '{booking_id}' not found."

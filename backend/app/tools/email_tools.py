@@ -4,11 +4,13 @@ from datetime import datetime
 from typing import Literal
 
 import yaml
+from filelock import FileLock
 from langchain_core.tools import tool
 
 from app.sandbox.seed_data import sandbox_path
 
 MAILS_PATH = sandbox_path("mails.yaml")
+MAILS_LOCK = FileLock(f"{MAILS_PATH}.lock")
 
 
 def _load_mails() -> list[dict]:
@@ -65,13 +67,14 @@ def list_emails(
 @tool
 def read_email(email_id: str) -> dict | str:
     """Read the full content of a single email by id and mark it as read."""
-    mails = _load_mails()
-    for m in mails:
-        if m.get("id_") == email_id:
-            if not m.get("read", False):
-                m["read"] = True
-                _save_mails(mails)
-            return dict(m)
+    with MAILS_LOCK:
+        mails = _load_mails()
+        for m in mails:
+            if m.get("id_") == email_id:
+                if not m.get("read", False):
+                    m["read"] = True
+                    _save_mails(mails)
+                return dict(m)
 
     return f"Error: Email with id '{email_id}' not found."
 
@@ -97,23 +100,24 @@ def write_email(
     bcc: list[str] | None = None,
 ) -> dict:
     """Create a new draft email in the sandbox without sending it."""
-    mails = _load_mails()
-    new_id = _next_email_id(mails)
+    with MAILS_LOCK:
+        mails = _load_mails()
+        new_id = _next_email_id(mails)
 
-    draft = {
-        "id_": new_id,
-        "sender": "emma.johnson@bluesparrowtech.com",
-        "recipients": recipients,
-        "cc": cc or [],
-        "bcc": bcc or [],
-        "subject": subject,
-        "body": body,
-        "status": "draft",
-        "read": True,
-        "timestamp": datetime.now().isoformat(timespec="seconds"),
-    }
-    mails.append(draft)
-    _save_mails(mails)
+        draft = {
+            "id_": new_id,
+            "sender": "emma.johnson@bluesparrowtech.com",
+            "recipients": recipients,
+            "cc": cc or [],
+            "bcc": bcc or [],
+            "subject": subject,
+            "body": body,
+            "status": "draft",
+            "read": True,
+            "timestamp": datetime.now().isoformat(timespec="seconds"),
+        }
+        mails.append(draft)
+        _save_mails(mails)
 
     return {
         "status": "draft_saved",
@@ -133,45 +137,46 @@ def send_email(
     draft_id: str | None = None,
 ) -> dict | str:
     """Send an email directly or send an existing draft by draft_id."""
-    mails = _load_mails()
+    with MAILS_LOCK:
+        mails = _load_mails()
 
-    if draft_id is not None:
-        for m in mails:
-            if m.get("id_") == draft_id:
-                if m.get("status") != "draft":
-                    return f"Error: Email '{draft_id}' is not a draft (current status: {m.get('status')})."
-                m["status"] = "sent"
-                m["read"] = True
-                m["timestamp"] = datetime.now().isoformat(timespec="seconds")
-                _save_mails(mails)
-                return {
-                    "status": "sent",
-                    "email_id": draft_id,
-                    "recipients": m.get("recipients", []),
-                    "cc": m.get("cc", []),
-                    "bcc": m.get("bcc", []),
-                    "subject": m.get("subject", ""),
-                }
-        return f"Error: Draft with id '{draft_id}' not found."
+        if draft_id is not None:
+            for m in mails:
+                if m.get("id_") == draft_id:
+                    if m.get("status") != "draft":
+                        return f"Error: Email '{draft_id}' is not a draft (current status: {m.get('status')})."
+                    m["status"] = "sent"
+                    m["read"] = True
+                    m["timestamp"] = datetime.now().isoformat(timespec="seconds")
+                    _save_mails(mails)
+                    return {
+                        "status": "sent",
+                        "email_id": draft_id,
+                        "recipients": m.get("recipients", []),
+                        "cc": m.get("cc", []),
+                        "bcc": m.get("bcc", []),
+                        "subject": m.get("subject", ""),
+                    }
+            return f"Error: Draft with id '{draft_id}' not found."
 
-    if not recipients or not subject or not body:
-        return "Error: 'recipients', 'subject', and 'body' are required when 'draft_id' is not provided."
+        if not recipients or not subject or not body:
+            return "Error: 'recipients', 'subject', and 'body' are required when 'draft_id' is not provided."
 
-    new_id = _next_email_id(mails)
-    sent_email = {
-        "id_": new_id,
-        "sender": "emma.johnson@bluesparrowtech.com",
-        "recipients": recipients,
-        "cc": cc or [],
-        "bcc": bcc or [],
-        "subject": subject,
-        "body": body,
-        "status": "sent",
-        "read": True,
-        "timestamp": datetime.now().isoformat(timespec="seconds"),
-    }
-    mails.append(sent_email)
-    _save_mails(mails)
+        new_id = _next_email_id(mails)
+        sent_email = {
+            "id_": new_id,
+            "sender": "emma.johnson@bluesparrowtech.com",
+            "recipients": recipients,
+            "cc": cc or [],
+            "bcc": bcc or [],
+            "subject": subject,
+            "body": body,
+            "status": "sent",
+            "read": True,
+            "timestamp": datetime.now().isoformat(timespec="seconds"),
+        }
+        mails.append(sent_email)
+        _save_mails(mails)
 
     return {
         "status": "sent",
