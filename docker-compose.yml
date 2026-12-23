@@ -6,7 +6,7 @@ services:
     container_name: fastapi_app
     working_dir: /code
     volumes:
-      - ./backend:/code
+      - ./backend/app:/code/app
       - ./logs:/code/logs
       - ./data:/code/data:ro
       - ./sandbox:/code/sandbox
