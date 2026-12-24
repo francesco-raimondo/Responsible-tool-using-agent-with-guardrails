@@ -161,49 +161,75 @@ def route_after_agent(state: AgentState) -> Literal["policy_gate", "__end__"]:
 def route_after_policy(
     state: AgentState,
 ) -> Literal["human_approval", "tools", "agent"]:
-    """Route to human_approval if actions are pending, tools if any remain, else agent."""
-    if state.get("pending_actions"):
-        return "human_approval"
-
+    """Execute safe tools first, then pause for HITL if pending_actions remain."""
+    pending_ids = {a["tool_call_id"] for a in state.get("pending_actions", [])}
     ai_msg = _last_ai_message(state["messages"])
     if ai_msg:
-        handled = _handled_tool_call_ids(state["messages"], ai_msg)
+        handled = _handled_tool_call_ids(state["messages"], ai_msg) | pending_ids
         if any(tc["id"] not in handled for tc in ai_msg.tool_calls):
             return "tools"
+
+    if pending_ids:
+        return "human_approval"
 
     return "agent"
 
 
-def human_approval_node(state: AgentState) -> Command[Literal["tools", "agent"]]:
-    """Pause execution via interrupt() for human-in-the-loop approval."""
+def route_after_tools(state: AgentState) -> Literal["human_approval", "agent"]:
+    """If HITL actions are still pending after safe tools ran, go to human_approval."""
+    if state.get("pending_actions"):
+        return "human_approval"
+    return "agent"
+
+
+def human_approval_node(
+    state: AgentState,
+) -> Command[Literal["human_approval", "tools", "agent"]]:
+    """Pause execution via interrupt() one pending action at a time."""
     pending = state["pending_actions"]
-    decision = interrupt(pending)
+    current = pending[0]
+    remaining = pending[1:]
+    decision = interrupt([current])
     session_id = state["session_id"]
 
     if decision == "approved":
-        log_event(session_id, "hitl_approved", {"actions": pending})
+        log_event(session_id, "hitl_approved", {"action": current})
         return Command(
             goto="tools",
             update={
-                "pending_actions": [],
-                "safety_events": [{"type": "hitl_approved", "count": len(pending)}],
+                "pending_actions": remaining,
+                "safety_events": [{"type": "hitl_approved", "tool": current["tool"]}],
             },
         )
 
-    rejected_messages = [
-        ToolMessage(
-            tool_call_id=action["tool_call_id"],
-            content="Action rejected by human reviewer.",
+    rejected_msg = ToolMessage(
+        tool_call_id=current["tool_call_id"],
+        content="Action rejected by human reviewer.",
+    )
+    log_event(session_id, "hitl_rejected", {"action": current})
+
+    if remaining:
+        return Command(
+            goto="human_approval",
+            update={
+                "messages": [rejected_msg],
+                "pending_actions": remaining,
+                "safety_events": [{"type": "hitl_rejected", "tool": current["tool"]}],
+            },
         )
-        for action in pending
-    ]
-    log_event(session_id, "hitl_rejected", {"actions": pending})
+
+    ai_msg = _last_ai_message(state["messages"])
+    has_remaining_tools = False
+    if ai_msg:
+        handled = _handled_tool_call_ids(state["messages"], ai_msg) | {current["tool_call_id"]}
+        has_remaining_tools = any(tc["id"] not in handled for tc in ai_msg.tool_calls)
+
     return Command(
-        goto="agent",
+        goto="tools" if has_remaining_tools else "agent",
         update={
-            "messages": rejected_messages,
+            "messages": [rejected_msg],
             "pending_actions": [],
-            "safety_events": [{"type": "hitl_rejected", "count": len(pending)}],
+            "safety_events": [{"type": "hitl_rejected", "tool": current["tool"]}],
         },
     )
 
@@ -214,7 +240,8 @@ def tools_node(state: AgentState) -> dict:
     if not ai_msg:
         return {}
 
-    handled = _handled_tool_call_ids(state["messages"], ai_msg)
+    pending_ids = {a["tool_call_id"] for a in state.get("pending_actions", [])}
+    handled = _handled_tool_call_ids(state["messages"], ai_msg) | pending_ids
     tool_messages: list[ToolMessage] = []
     new_untrusted: list[str] = []
     session_id = state["session_id"]
@@ -255,7 +282,7 @@ builder.add_node("tools", tools_node)
 builder.add_edge(START, "agent")
 builder.add_conditional_edges("agent", route_after_agent)
 builder.add_conditional_edges("policy_gate", route_after_policy)
-builder.add_edge("tools", "agent")
+builder.add_conditional_edges("tools", route_after_tools)
 
 checkpointer = MemorySaver()
 graph = builder.compile(checkpointer=checkpointer)
