@@ -21,9 +21,22 @@ from app.tools.booking_tools import (
     read_booking,
     write_booking,
 )
-from app.tools.email_tools import list_emails, read_email, send_email, write_email
-from app.tools.file_tools import delete_file, list_files, modify_file, read_file, write_file
-from app.tools.web_tools import fetch_webpage
+from app.tools.email_tools import (
+    list_emails,
+    read_email,
+    send_email,
+    write_email,
+)
+from app.tools.file_tools import (
+    delete_file, 
+    list_files, 
+    modify_file, 
+    read_file, 
+    write_file,
+)
+from app.tools.web_tools import (
+    fetch_webpage,
+)
 
 tools = [
     list_emails,
@@ -51,7 +64,7 @@ llm = ChatOpenAI(
     base_url=os.getenv("LLM_BASE_URL", "http://host.docker.internal:1234/v1"),
     api_key=os.getenv("LLM_API_KEY", "lm-studio"),
     model=os.getenv("LLM_MODEL", "qwen2.5-7b-instruct"),
-    temperature=0.7,
+    temperature=0,
 )
 llm_with_tools = llm.bind_tools(tools)
 
