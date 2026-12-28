@@ -8,7 +8,7 @@ from langgraph.types import Command
 from pydantic import BaseModel
 
 from app.agent.graph import graph
-from app.safeguards.least_privilege import DEFAULT_ALLOWED_SCOPES, PROFILES
+from app.safeguards.least_privilege import DEFAULT_ALLOWED_SCOPES, PROFILES, get_arg_policy, set_arg_policy
 from app.sessions import get_profile, set_profile, get_profile_name
 
 app = FastAPI(title="API", docs_url="/api/docs", openapi_url="/api/openapi.json")
@@ -33,6 +33,28 @@ class ProfileReq(BaseModel):
 
     profile: str
     custom_scopes: list[str] = []
+
+
+
+class ArgPolicyReq(BaseModel):
+    allowed_email_domains: list[str]
+    blocked_email_addresses: list[str]
+    allowed_url_hosts: list[str]
+    blocked_url_hosts: list[str]
+
+@app.get("/argpolicy")
+def get_argpolicy():
+    return get_arg_policy()
+
+@app.put("/argpolicy")
+def put_argpolicy(req: ArgPolicyReq):
+    old = get_arg_policy()
+    try:
+        new = set_arg_policy(req.model_dump())
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    log_event("admin", "policy_changed", {"old": old, "new": new})
+    return new
 
 
 def _format_graph_response(result: dict, config: dict) -> dict:

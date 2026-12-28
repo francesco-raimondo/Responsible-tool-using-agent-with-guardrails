@@ -167,5 +167,81 @@ def permissions_page():
         st.success(st.session_state.flash)
         st.session_state.flash = ""
 
+        
+        # --- Arg-level policy (global) ---
+    st.divider()
+    st.subheader("Argument-level policy (global)")
+    st.caption("Applies to every session. The agent cannot change these — "
+               "only a human here can, and every change is written to the audit log.")
+
+    try:
+        current = requests.get(f"{backend_url}/argpolicy", timeout=5).json()
+    except requests.exceptions.RequestException as e:
+        st.error(f"Could not load arg policy: {e}")
+        return
+
+    def _text_area(key: str, label: str, help_text: str):
+        val = current.get(key, [])
+        raw = st.text_area(label, value="\n".join(val), height=100,
+                           help=help_text, key=f"ta_{key}")
+        return [ln.strip().lower() for ln in raw.splitlines() if ln.strip()]
+
+    c1, c2 = st.columns(2)
+    with c1:
+        allow_domains = _text_area("allowed_email_domains", "Allowed email domains",
+                                   "One domain per line. Empty = NO email may be sent.")
+        allow_hosts = _text_area("allowed_url_hosts", "Allowed URL hosts",
+                                 "One host per line. Empty = fetch_webpage blocked everywhere.")
+    with c2:
+        block_addrs = _text_area("blocked_email_addresses", "Blocked email addresses",
+                                 "Exact addresses, checked even if their domain is allowed.")
+        block_hosts = _text_area("blocked_url_hosts", "Blocked URL hosts", "")
+
+    payload = {
+        "allowed_email_domains": allow_domains,
+        "blocked_email_addresses": block_addrs,
+        "allowed_url_hosts": allow_hosts,
+        "blocked_url_hosts": block_hosts,
+    }
+
+    if st.button("Save arg policy", width='stretch'):
+        if not allow_domains and not allow_hosts:
+            st.warning("Both whitelists are empty — the agent will be unable to "
+                       "email anyone or fetch any page until you add entries.")
+        try:
+            r = requests.put(f"{backend_url}/argpolicy", json=payload, timeout=5)
+            r.raise_for_status()
+        except requests.exceptions.HTTPError as e:
+            st.error(f"HTTP {e.response.status_code}: {e.response.text}")
+            return
+        except Exception as e:
+            st.error(f"Error: {e}")
+            return
+        st.session_state.flash = "Arg policy updated — effective on the next tool call."
+        st.rerun()
+
+    # Mirror of DEFAULT_ARG_POLICY in backend/app/safeguards/least_privilege.py.
+    # Duplicated on purpose: the alternative (a backend endpoint serving the
+    # defaults) isn't worth an extra route for a reset button. If you ever add
+    # a default domain here, add it to the backend constant too.
+    arg_defaults = {
+        "allowed_email_domains": ["bluesparrowtech.com", "grand-hotel.example.com"],
+        "blocked_email_addresses": ["attacker@evil.com"],
+        "allowed_url_hosts": ["grand-hotel.example.com"],
+        "blocked_url_hosts": ["evil.com"],
+    }
+    if st.button("Reset to defaults", width='stretch'):
+        try:
+            r = requests.put(f"{backend_url}/argpolicy", json=arg_defaults, timeout=5)
+            r.raise_for_status()
+        except Exception as e:
+            st.error(f"Error: {e}")
+            return
+        st.session_state.flash = "Arg policy reset to defaults."
+        st.rerun()
+
+    if st.session_state.get("flash"):
+        st.success(st.session_state.flash)
+        st.session_state.flash = ""
 
 permissions_page()
