@@ -8,6 +8,8 @@ PROFILES: dict ={
 }
 DEFAULT_ALLOWED_SCOPES: list[str] = PROFILES["readonly"]
 
+# Every tool MUST have an entry here: unknown tools are DENIED (fail closed),
+# so adding a new tool without mapping it is safe-by-default but will block.
 TOOL_SCOPES: dict ={
     "list_emails"   :   ["email:read", "email:write", "email:send"],
     "read_email"    :   ["email:read", "email:write", "email:send"],

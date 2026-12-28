@@ -312,7 +312,7 @@ if __name__ == "__main__":
         {
             "messages": [HumanMessage(content=user_prompt)],
             "session_id": "test_1",
-            "allowed_scopes": [],
+            "allowed_scopes": list(DEFAULT_ALLOWED_SCOPES),
             "untrusted_sources": [],
             "pending_actions": [],
             "safety_events": [],
