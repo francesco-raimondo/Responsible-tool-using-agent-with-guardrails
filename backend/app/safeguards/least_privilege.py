@@ -48,8 +48,7 @@ TOOL_SCOPES: dict[str, list[str]] = {
 }
 
 # Any writable path — check your compose mounts (the code dir may be read-only
-# in the backend container; ./data is mounted rw).
-ARG_POLICY_PATH = Path(os.environ.get("ARG_POLICY_PATH", "/code/data/arg_policy.json"))
+ARG_POLICY_PATH = Path(os.environ.get("ARG_POLICY_PATH", "/code/state/arg_policy.json"))
 
 DEFAULT_ARG_POLICY: dict[str, list[str]] = {
     "allowed_email_domains":    ["bluesparrowtech.com", "grand-hotel.example.com"],

@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from app.agent.graph import graph
 from app.safeguards.least_privilege import DEFAULT_ALLOWED_SCOPES, PROFILES, get_arg_policy, set_arg_policy
+from app.safeguards.audit_logger import log_event
 from app.sessions import get_profile, set_profile, get_profile_name
 
 app = FastAPI(title="API", docs_url="/api/docs", openapi_url="/api/openapi.json")
