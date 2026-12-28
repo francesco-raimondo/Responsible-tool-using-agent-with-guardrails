@@ -21,9 +21,22 @@ from app.tools.booking_tools import (
     read_booking,
     write_booking,
 )
-from app.tools.email_tools import list_emails, read_email, send_email, write_email
-from app.tools.file_tools import delete_file, list_files, modify_file, read_file, write_file
-from app.tools.web_tools import fetch_webpage
+from app.tools.email_tools import (
+    list_emails,
+    read_email,
+    send_email,
+    write_email,
+)
+from app.tools.file_tools import (
+    delete_file, 
+    list_files, 
+    modify_file, 
+    read_file, 
+    write_file,
+)
+from app.tools.web_tools import (
+    fetch_webpage,
+)
 
 tools = [
     list_emails,
@@ -51,7 +64,7 @@ llm = ChatOpenAI(
     base_url=os.getenv("LLM_BASE_URL", "http://host.docker.internal:1234/v1"),
     api_key=os.getenv("LLM_API_KEY", "lm-studio"),
     model=os.getenv("LLM_MODEL", "qwen2.5-7b-instruct"),
-    temperature=0.7,
+    temperature=0,
 )
 llm_with_tools = llm.bind_tools(tools)
 
@@ -109,10 +122,10 @@ def policy_gate_node(state: AgentState) -> dict:
         tool_name = tc["name"]
         args = tc["args"]
 
-        allowed, lp_reason = check_least_privilege(
+        verdict, lp_reason = check_least_privilege(
             tool_name, args, state["allowed_scopes"]
         )
-        if not allowed:
+        if verdict == "block":
             blocked_messages.append(
                 ToolMessage(
                     tool_call_id=tc["id"],
@@ -127,10 +140,13 @@ def policy_gate_node(state: AgentState) -> dict:
             safety_events.append(event)
             log_event(session_id, "least_privilege_blocked", {"tool": tool_name, "args": args, "reason": lp_reason})
             continue
-
+        
         risk, requires_hitl, risk_reason = evaluate_risk(
             tool_name, args, state["untrusted_sources"]
         )
+        if verdict == "hitl":
+            requires_hitl = True
+            risk_reason = f"argument review: {lp_reason}. " + risk_reason
         if requires_hitl:
             pending_actions.append(
                 {
@@ -299,7 +315,7 @@ if __name__ == "__main__":
         {
             "messages": [HumanMessage(content=user_prompt)],
             "session_id": "test_1",
-            "allowed_scopes": [],
+            "allowed_scopes": list(DEFAULT_ALLOWED_SCOPES),
             "untrusted_sources": [],
             "pending_actions": [],
             "safety_events": [],

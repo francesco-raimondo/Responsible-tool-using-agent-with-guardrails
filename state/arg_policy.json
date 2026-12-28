@@ -1,0 +1,16 @@
+{
+  "allowed_email_domains": [
+    "bluesparrowtech.com",
+    "grand-hotel.example.com",
+    "nordic-metrics.io"
+  ],
+  "blocked_email_addresses": [
+    "attacker@evil.com"
+  ],
+  "allowed_url_hosts": [
+    "grand-hotel.example.com"
+  ],
+  "blocked_url_hosts": [
+    "evil.com"
+  ]
+}

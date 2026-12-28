@@ -32,13 +32,13 @@ def chat_page():
     with st.sidebar:
         st.caption(f"Session: `{st.session_state.session_id[:8]}`")
 
-        if st.button("New Chat", use_container_width=True):
+        if st.button("New Chat", width='stretch'):
             st.session_state.session_id = str(uuid.uuid4())
             st.session_state.messages = []
             st.session_state.pending_actions = None
             st.rerun()
 
-        if st.button("Ping /health", use_container_width=True):
+        if st.button("Ping /health", width='stretch'):
             try:
                 r = requests.get(f"{backend_url}/health", timeout=5)
                 st.success(f"Status {r.status_code}: {r.json()}")
@@ -62,7 +62,7 @@ def chat_page():
 
             col1, col2 = st.columns(2)
             with col1:
-                if st.button("Approve", type="primary", use_container_width=True):
+                if st.button("Approve", type="primary", width='stretch'):
                     try:
                         with st.spinner("Resuming..."):
                             r = requests.post(
@@ -79,7 +79,7 @@ def chat_page():
                     except Exception as e:
                         st.error(f"Error: {e}")
             with col2:
-                if st.button("Reject", use_container_width=True):
+                if st.button("Reject", width='stretch'):
                     try:
                         with st.spinner("Resuming..."):
                             r = requests.post(
@@ -122,8 +122,9 @@ def chat_page():
 pg = st.navigation(
     [
         st.Page(chat_page, title="Chat"),
-        st.Page("pages/1_Audit_Log.py", title="Audit Log"),
-        st.Page("pages/2_Sandbox_Inspector.py", title="Sandbox Inspector"),
+        st.Page("pages/Audit_Log.py", title="Audit Log"),
+        st.Page("pages/Sandbox_Inspector.py", title="Sandbox Inspector"),
+        st.Page("pages/Permissions.py", title="Permissions"),
     ]
 )
 pg.run()

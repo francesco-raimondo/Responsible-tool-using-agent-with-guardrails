@@ -9,6 +9,7 @@ services:
       - ./backend/app:/code/app
       - ./logs:/code/logs
       - ./data:/code/data:ro
+      - ./state:/code/state
       - ./sandbox:/code/sandbox
     ports:
       - "${BACKEND_PORT:-8000}:8000"
@@ -22,6 +23,7 @@ services:
       - LLM_API_KEY=${LLM_API_KEY:-lm-studio}
       - LLM_MODEL=${LLM_MODEL:-qwen2.5-7b-instruct}
       - INITIAL_DATA_DIR=${INITIAL_DATA_DIR:-/code/data/initial}
+      - ARG_POLICY_PATH=${ARG_POLICY_PATH:-/code/state/arg_policy.json}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     healthcheck:

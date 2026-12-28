@@ -71,7 +71,7 @@ def _render_category(
         return
 
     rows = [{col: item.get(col) for col in summary_cols} for item in filtered]
-    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(rows), width='stretch', hide_index=True)
 
     st.subheader("Item Detail")
     ids = [item.get("id_", str(i)) for i, item in enumerate(filtered)]
@@ -93,7 +93,7 @@ with col_title:
     st.caption(f"Inspecting YAML state in `{SANDBOX_DIR}`")
 with col_btn:
     st.write("")
-    if st.button("Refresh", use_container_width=True):
+    if st.button("Refresh", width='stretch'):
         st.rerun()
 
 mails = _load_yaml("mails.yaml")
